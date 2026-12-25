@@ -1,24 +1,522 @@
 ---
 import { getIssueDetails, getIssueIds } from "../lib/issue";
 
-const issueIds = await getIssueIds();
-const latestSourceId = issueIds.at(-1);
-if (!latestSourceId) {
+const sourceIds = (await getIssueIds()).reverse();
+if (sourceIds.length === 0) {
   throw new Error("No issue directories found in public/newlife.");
 }
-const latestIssue = await getIssueDetails(latestSourceId);
-const issuePath = `/newlife/${latestIssue.routeId}/`;
+
+const issues = await Promise.all(
+  sourceIds.map(async (sourceId) => ({
+    ...(await getIssueDetails(sourceId)),
+    sourceId,
+  }))
+);
+const latestIssue = issues[0];
 ---
 
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="lxgw-wenkai-tc-regular">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content={`0;url=${issuePath}`} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{latestIssue.title}・新生命季刊</title>
+    <meta
+      name="description"
+      content="瀏覽新生命季刊各期內容，閱讀歷年文章與信仰分享。"
+    />
+    <meta name="theme-color" content="#f5f2e9" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&display=swap"
+      rel="stylesheet"
+    />
+    <title>新生命季刊｜全部期刊</title>
   </head>
   <body>
-    <p><a href={issuePath}>進入{latestIssue.title} →</a></p>
+    <div class="page-frame">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="新生命季刊全部期刊">
+          <img class="brand-mark" src="/newlifelogo.svg" alt="" />
+          <span class="brand-copy">
+            <strong>新生命</strong>
+            <small>NEW LIFE QUARTERLY</small>
+          </span>
+        </a>
+        <nav aria-label="主選單">
+          <a href="#issues">全部期刊</a>
+          <a href={`/newlife/${latestIssue.routeId}/`}>最新一期</a>
+          <a href="/contact/">聯絡我們</a>
+          <a href="https://stjvcflushing.org/" target="_blank" rel="noopener noreferrer">
+            教堂網站
+          </a>
+        </nav>
+      </header>
+
+      <main id="top">
+        <section class="archive-hero">
+          <p class="eyebrow">THE NEW LIFE QUARTERLY</p>
+          <h1>新生命季刊</h1>
+          <p class="archive-description">
+            從最新一期到歷年內容，探索每一篇文字中的信仰與盼望。
+          </p>
+          <a class="latest-link" href={`/newlife/${latestIssue.routeId}/`}>
+            閱讀最新一期 <span aria-hidden="true">↗</span>
+          </a>
+          <span class="issue-count">{issues.length} 期收錄</span>
+        </section>
+
+        <section class="issues-section" id="issues" aria-labelledby="issues-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ISSUE ARCHIVE</p>
+              <h2 id="issues-title">全部期刊</h2>
+            </div>
+            <span class="issue-count">{issues.length} 期</span>
+          </div>
+          <div class="issue-grid">
+            {issues.map((issue, index) => (
+              <a
+                class="issue-card"
+                href={`/newlife/${issue.routeId}/`}
+                aria-label={`閱讀${issue.title}，${issue.subtitle}`}
+              >
+                <span class="cover-wrap">
+                  <img
+                    class="cover-image"
+                    src={`/newlife/${issue.sourceId}/hero.jpg`}
+                    alt={`${issue.title}封面`}
+                    loading={index === 0 ? "eager" : "lazy"}
+                  />
+                  <span class="cover-index" aria-hidden="true">
+                    {issue.routeId}
+                  </span>
+                </span>
+                <span class="issue-copy">
+                  <span class="issue-title">{issue.title}</span>
+                  <span class="issue-subtitle">{issue.subtitle}</span>
+                  <span class="issue-open">閱讀本期 <span aria-hidden="true">↗</span></span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a href="/" class="footer-brand">新生命季刊</a>
+        <span>共收錄 {issues.length} 期 · 從最新一期開始閱讀</span>
+        <a href="#top" class="back-to-top">返回頁首 ↑</a>
+      </footer>
+    </div>
   </body>
 </html>
+
+<style>
+  :global(:root) {
+    color-scheme: light;
+    --paper: #f5f2e9;
+    --ink: #20352f;
+    --muted: #717a70;
+    --forest: #244b3e;
+    --forest-dark: #19382f;
+    --rust: #b56b4a;
+    --line: #ded8c9;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--paper);
+    color: var(--ink);
+    scroll-behavior: smooth;
+  }
+
+  :global(*) {
+    box-sizing: border-box;
+  }
+
+  :global(body) {
+    min-width: 320px;
+    margin: 0;
+  }
+
+  :global(a) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :global(a:focus-visible) {
+    outline: 2px solid var(--rust);
+    outline-offset: 4px;
+  }
+
+  :global(.lxgw-wenkai-tc-regular) {
+    font-family: "LXGW WenKai TC", cursive;
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  .page-frame {
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .site-header,
+  .site-footer {
+    display: flex;
+    width: min(100% - 64px, 1280px);
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 auto;
+  }
+
+  .site-header {
+    min-height: 94px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .brand-mark {
+    display: block;
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+  }
+
+  .brand-copy {
+    display: grid;
+    gap: 3px;
+  }
+
+  .brand-copy strong {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  .brand-copy small {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 0.11em;
+  }
+
+  .site-header nav {
+    display: flex;
+    gap: 34px;
+    color: #53645b;
+    font-size: 14px;
+  }
+
+  .site-header nav a,
+  .back-to-top {
+    transition: color 160ms ease;
+  }
+
+  .site-header nav a:hover,
+  .back-to-top:hover {
+    color: var(--rust);
+  }
+
+  .archive-hero {
+    position: relative;
+    display: grid;
+    min-height: 360px;
+    justify-items: center;
+    align-content: center;
+    padding: 64px 24px 70px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--rust);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+  }
+
+  .archive-hero h1 {
+    margin: 18px 0 0;
+    color: var(--forest-dark);
+    font-size: clamp(40px, 6vw, 66px);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+  }
+
+  .archive-description {
+    margin: 18px 0 26px;
+    color: var(--muted);
+    font-size: 16px;
+    letter-spacing: 0.07em;
+    line-height: 1.9;
+  }
+
+  .latest-link {
+    display: inline-flex;
+    min-width: 176px;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--forest);
+    color: #fffdf7;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    transition: background 160ms ease;
+  }
+
+  .latest-link:hover {
+    background: var(--forest-dark);
+  }
+
+  .issue-count {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .archive-hero > .issue-count {
+    position: absolute;
+    right: max(32px, calc((100% - 1180px) / 2));
+    bottom: 30px;
+  }
+
+  .issues-section {
+    width: min(100% - 64px, 1180px);
+    margin: 0 auto;
+    padding: 30px 0 104px;
+    scroll-margin-top: 24px;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 30px;
+  }
+
+  .section-heading .eyebrow {
+    margin-bottom: 9px;
+    font-size: 9px;
+  }
+
+  .section-heading h2 {
+    margin: 0;
+    color: var(--forest-dark);
+    font-size: 34px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+  }
+
+  .issue-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px 26px;
+  }
+
+  .issue-card {
+    display: grid;
+    align-content: start;
+    gap: 17px;
+    min-width: 0;
+  }
+
+  .cover-wrap {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: #e8e3d7;
+    box-shadow: 0 12px 32px rgb(34 53 44 / 10%);
+  }
+
+  .cover-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transition: transform 240ms ease;
+  }
+
+  .issue-card:hover .cover-image {
+    transform: scale(1.025);
+  }
+
+  .cover-index {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: grid;
+    min-width: 46px;
+    height: 46px;
+    place-items: center;
+    padding: 0 8px;
+    border: 1px solid rgb(255 253 248 / 75%);
+    border-radius: 50%;
+    background: rgb(245 242 233 / 92%);
+    color: var(--forest);
+    font-size: 13px;
+  }
+
+  .issue-copy {
+    display: grid;
+    gap: 9px;
+    padding: 0 3px;
+  }
+
+  .issue-title {
+    color: var(--forest-dark);
+    font-size: 18px;
+    letter-spacing: 0.07em;
+    line-height: 1.6;
+  }
+
+  .issue-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.07em;
+  }
+
+  .issue-open {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 11px;
+    border-top: 1px solid var(--line);
+    color: var(--rust);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .site-footer {
+    min-height: 92px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .footer-brand {
+    color: var(--forest);
+    font-size: 15px;
+    letter-spacing: 0.1em;
+  }
+
+  .back-to-top {
+    color: var(--forest);
+  }
+
+  @media (max-width: 760px) {
+    .issue-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 25px 18px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .site-header,
+    .site-footer {
+      width: min(100% - 36px, 1280px);
+    }
+
+    .site-header {
+      flex-wrap: wrap;
+      min-height: 76px;
+      padding: 14px 0;
+    }
+
+    .site-header nav {
+      flex-basis: 100%;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 16px;
+      padding-top: 14px;
+      font-size: 12px;
+    }
+
+    .brand {
+      gap: 8px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+    }
+
+    .brand-copy strong {
+      font-size: 16px;
+    }
+
+    .brand-copy small {
+      font-size: 8px;
+    }
+
+    .archive-hero {
+      min-height: 330px;
+    }
+
+    .archive-description {
+      max-width: 360px;
+      font-size: 14px;
+    }
+
+    .archive-hero > .issue-count {
+      right: 20px;
+      bottom: 18px;
+    }
+
+    .issues-section {
+      width: min(100% - 36px, 580px);
+      padding: 25px 0 75px;
+    }
+
+    .section-heading h2 {
+      font-size: 29px;
+    }
+
+    .issue-title {
+      font-size: 16px;
+    }
+
+    .site-footer {
+      min-height: 82px;
+      gap: 12px;
+      font-size: 10px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .issue-grid {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    .issue-card {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+    }
+
+    .issue-copy {
+      gap: 7px;
+    }
+
+    .issue-open {
+      margin-top: 3px;
+    }
+
+    .site-footer > span {
+      max-width: 130px;
+      text-align: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(*) {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>

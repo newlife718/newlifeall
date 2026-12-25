@@ -133,6 +133,10 @@ export async function getIssueContact(sourceId: string) {
   );
 }
 
+export async function getSharedContact() {
+  return readFile(sharedContactFile, "utf8");
+}
+
 export async function getIssueArticles(
   sourceId: string
 ): Promise<IssueArticle[]> {

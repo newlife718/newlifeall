@@ -57,10 +57,14 @@ const issuePath = `/newlife/${issueId}`;
           <span></span>
         </button>
         <nav id="site-navigation" aria-label="主選單" data-open="false">
+          <a href="/">所有期刊</a>
           <a href={`${issuePath}/#contents`}>本期目錄</a>
           <a href={`${issuePath}/#scripture`}>聖言分享</a>
-          <a href={`${issuePath}/contact/`}>聯絡我們</a>
-          <a href="https://newlife.stjvcflushing.org">新生命季刊目錄</a>
+          <a href={`${issuePath}/contact/`}>本期聯絡資訊</a>
+          <a href="/contact/">聯絡我們</a>
+          <a href="https://stjvcflushing.org/" target="_blank" rel="noopener noreferrer">
+            教堂網站
+          </a>
         </nav>
       </header>
       <slot />
